@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EE0033">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TVV Bắc Giang">
+<title>TVV Bắc Giang</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#FFF7F8;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0}
+#cho{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#EE0033;color:#fff;transition:opacity .3s}
+#cho img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#cho p{margin:16px 0 0;font-size:15px;opacity:.9}
+#cai{position:fixed;left:12px;right:12px;bottom:84px;background:#fff;border:1px solid #F1D5DB;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(180,0,30,.25);display:none;align-items:center;gap:10px;z-index:5;font-size:14px}
+#cai b{color:#EE0033}#cai button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}
+#cai .ok{background:#EE0033;color:#fff}#cai .x{background:#F4EDEE;color:#555}
+</style>
+</head>
+<body>
+<iframe id="app" title="TVV Bắc Giang" allow="clipboard-write; fullscreen"
+  src="https://script.google.com/macros/s/AKfycbwdEjqTNFZKcw58jsHCIdgsJQfr9IBAotNZg-T2kXA6QxjYT6exWDDaVJ8UrXgaVAZF/exec?p=tvv"></iframe>
+<div id="cho"><img src="icon-192.png" alt=""><p>Đang mở TVV Bắc Giang…</p></div>
+<div id="cai"><span style="flex:1"><b>Cài app TVV Bắc Giang</b><br>Dùng toàn màn hình, mở nhanh từ biểu tượng</span><button class="x" id="cai-x">Để sau</button><button class="ok" id="cai-ok">Cài đặt</button></div>
+<script>
+const f=document.getElementById('app'), cho=document.getElementById('cho');
+f.addEventListener('load',()=>{cho.style.opacity=0;setTimeout(()=>cho.remove(),350)});
+setTimeout(()=>{if(cho.isConnected){cho.style.opacity=0;setTimeout(()=>cho.remove(),350)}},12000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hoi=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();hoi=e;
+  try{if(localStorage.getItem('tvv_khong_cai'))return}catch(x){}
+  document.getElementById('cai').style.display='flex'});
+document.getElementById('cai-ok').onclick=async()=>{document.getElementById('cai').style.display='none';if(hoi){hoi.prompt();await hoi.userChoice;hoi=null}};
+document.getElementById('cai-x').onclick=()=>{document.getElementById('cai').style.display='none';try{localStorage.setItem('tvv_khong_cai','1')}catch(x){}};
+</script>
+</body>
+</html>

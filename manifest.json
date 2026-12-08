@@ -1,0 +1,18 @@
+{
+  "name": "TVV Bắc Giang",
+  "short_name": "TVV Bắc Giang",
+  "description": "Kết quả bán hàng, nghiệp vụ mới và việc được giao – KV Bắc Giang",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EE0033",
+  "theme_color": "#EE0033",
+  "lang": "vi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-192-mask.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
