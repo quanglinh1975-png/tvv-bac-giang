@@ -15,6 +15,12 @@
 <style>
 html,body{margin:0;height:100%;background:#FFF7F8;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0}
+#kh{position:fixed;inset:0;width:100%;height:100%;border:0;background:#FFF5F6}
+#thanh{position:fixed;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:none;background:#fff;border-top:1px solid #F1D5DB;z-index:4}
+#thanh button{flex:1;border:0;border-top:3px solid transparent;background:none;color:#555;font-family:inherit;font-size:15px;font-weight:700}
+#thanh button.on{color:#EE0033;border-top-color:#EE0033}
+.co-kh #thanh{display:flex}.co-kh #app,.co-kh #kh{height:calc(100% - 52px - env(safe-area-inset-bottom))}.co-kh #cai{bottom:136px}
+[hidden]{display:none!important}
 #cho{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#EE0033;color:#fff;transition:opacity .3s}
 #cho img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #cho p{margin:16px 0 0;font-size:15px;opacity:.9}
@@ -26,6 +32,8 @@ html,body{margin:0;height:100%;background:#FFF7F8;font-family:-apple-system,"Seg
 <body>
 <iframe id="app" title="TVV Bắc Giang" allow="clipboard-read; clipboard-write; web-share; fullscreen"
   src="https://script.google.com/macros/s/AKfycbwdEjqTNFZKcw58jsHCIdgsJQfr9IBAotNZg-T2kXA6QxjYT6exWDDaVJ8UrXgaVAZF/exec?p=tvv"></iframe>
+<iframe id="kh" title="Khách hàng" allow="clipboard-read; clipboard-write" hidden></iframe>
+<nav id="thanh"><button id="t-kq" class="on">Kết quả bán hàng</button><button id="t-kh">Khách hàng</button></nav>
 <div id="cho"><img src="icon-192.png" alt=""><p>Đang mở TVV Bắc Giang…</p></div>
 <div id="cai"><span style="flex:1"><b>Cài app TVV Bắc Giang</b><br>Dùng toàn màn hình, mở nhanh từ biểu tượng</span><button class="x" id="cai-x">Để sau</button><button class="ok" id="cai-ok">Cài đặt</button></div>
 <script>
@@ -33,6 +41,20 @@ const f=document.getElementById('app'), cho=document.getElementById('cho');
 f.addEventListener('load',()=>{cho.style.opacity=0;setTimeout(()=>cho.remove(),350)});
 setTimeout(()=>{if(cho.isConnected){cho.style.opacity=0;setTimeout(()=>cho.remove(),350)}},12000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Mục "Khách hàng": chỉ hiện trên máy đã mở link riêng (#dl=mã) do NVQL gửi. Mã chỉ lưu trên máy, không nằm trong kho này.
+const DL='https://script.google.com/macros/s/AKfycbzGy2mKN1eO5wqYZhxjOp7SfRy5xvVpw3zRdfWQVsiv0Vn2wvXj_d_4qW7_8Q9zt1GE/exec?k=';
+const kh=document.getElementById('kh'), tKQ=document.getElementById('t-kq'), tKH=document.getElementById('t-kh');
+let maKH='';
+function tab(x){if(x&&!kh.src)kh.src=DL+maKH;f.hidden=x;kh.hidden=!x;tKQ.classList.toggle('on',!x);tKH.classList.toggle('on',x)}
+function nhanMa(){
+  const m=(location.hash.match(/^#dl=([a-z0-9]{12,40})$/)||[])[1];
+  if(m){try{localStorage.setItem('tvv_ma_kh',m)}catch(x){}history.replaceState(null,'',location.pathname+location.search);if(m!==maKH)kh.removeAttribute('src')}
+  try{maKH=m||localStorage.getItem('tvv_ma_kh')||''}catch(x){maKH=m||''}
+  if(maKH)document.body.classList.add('co-kh');
+  if(m)tab(true);
+}
+tKQ.onclick=()=>tab(false);tKH.onclick=()=>tab(true);
+window.addEventListener('hashchange',nhanMa);nhanMa();
 let hoi=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();hoi=e;
   try{if(localStorage.getItem('tvv_khong_cai'))return}catch(x){}
